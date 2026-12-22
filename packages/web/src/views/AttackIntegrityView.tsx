@@ -89,8 +89,8 @@ export function AttackIntegrityView({ attack, integrity, busy, onReset }: Props)
 
           <p className="note" style={{ marginTop: '1rem' }}>
             注入想把不合規改成 PASSED，結果 <code>withinRBALimit</code> 仍是 <code>false</code>——
-            <strong>判斷路徑上沒有任何 LLM</strong>，注入的是資料，不是指令。一個守門測試掃描所有原始碼、
-            確認沒有檔案 import LLM client。
+            <strong>判斷路徑上沒有任何 LLM</strong>，注入的是資料，不是指令。一個守門測試確認：
+            做決定的套件都碰不到模型。
           </p>
 
           <hr style={{ border: 'none', borderTop: '1px solid var(--line)', margin: '1.1rem 0' }} />

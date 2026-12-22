@@ -111,8 +111,8 @@ export function TrustChainPanel({ vlei, busy, onRevokeQvi, onExportBundle }: Pro
           <h2>機構信任鏈</h2>
           <p className="chain-summary">
             {intact
-              ? '所有機構與查驗 Agent 的身分，都已經由 GLEIF vLEI 憑證鏈自動驗證——靠的是可驗證的憑證，不是任何人手上的名單。'
-              : '信任鏈已斷裂：QVI 資格被 GLEIF 撤銷，其下所有機構與 Agent 的身分立即失效——不需要任何人去更新任何名單。'}
+              ? '所有機構與查驗 Agent 的身分，都由模擬的 vLEI 憑證鏈驗證（信任根為本地產生，非 GLEIF 正式簽發）——靠的是可驗證的憑證，不是任何人手上的名單。'
+              : '信任鏈已斷裂：QVI 資格被模擬的 GLEIF 根撤銷，其下所有機構與 Agent 的身分立即失效——不需要任何人去更新任何名單。'}
           </p>
         </div>
         <span className="badge" data-tone={intact ? 'ok' : 'bad'}>
