@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **版本** | 0.1.0 |
-| **日期** | 2026-08-21 |
+| **日期** | 2026-08-21（2026-12-23 增列 ISO／IEC 與 RFC 3161） |
 | **授權** | CC BY 4.0 |
 
 **這份文件的用途是防止我們自己誇大。** 每一列都必須標明驗證狀態，而「未驗證」不是可以省略的欄位。
@@ -21,6 +21,11 @@
 | **GLEIF 三支柱** | Mandate ✅／Workload ⚠️／Transaction ✅ | ⚠️ **Workload 五層做到兩層**。Build provenance 與 official release 已由 CI 產生 attestation；security assessment、deployment attestation、SPIFFE workload identity **未做**，原因逐項列於 README |
 | **RBA Code of Conduct 8.0**（2024） | 判準來源：工時 60 小時／週含加班、每七日一休、加班自願、Employer Pays、90 天償還 | ✅ **條文已對照**，憑證以 `standardVersion` 標記版本。⚠️ 未對照 8.0.1（2025）版的差異 |
 | **ILO 強迫勞動指標** | 概念參照（證件扣留不因「同意」而合法化） | ⚠️ **概念層級**，未做逐項指標對映 |
+| **ISO/IEC 27565:2026**<br>（零知識證明的隱私指引） | 題目相同：本專案用零知識證明對帳，只給結論、不給數字（`packages/agents/src/zkReconciliation.ts`、[`../circuits/README.md`](../circuits/README.md)） | ❌ **只參考**。只看過公開書目，沒讀全文、沒逐條對照。電路的 setup 是本機單方產生，屬 demo 等級 |
+| **ISO/IEC 18014 系列、RFC 3161**<br>（可信時戳） | 說明本專案缺什麼：反簽時間 `attestedAt` 由簽署者自己填，見 [`dual-signature-pairing.md`](dual-signature-pairing.md) 第 7.5 節 | ❌ **只參考，未實作**。沒有向任何時戳服務取得時戳，所以**不能證明紀錄在某個時刻已經存在**，只能證明內容簽署後沒被改。兩份都沒逐條對照 |
+| **ISO/IEC TS 27560:2023**<br>（同意紀錄的資料結構） | 題目相關：`ContractConsentCredential` 記錄語言與同意時間 | ❌ **只參考**。沒讀全文，欄位不是照它設計。有這張同意紀錄**不代表**扣證件等行為合規 |
+| **ISO/IEC 29100:2024**<br>（隱私框架） | 只當名詞出處 | ❌ **只參考**。沒讀全文，沒做隱私原則對照 |
+| **ISO/IEC 14888 系列**<br>（數位簽章） | 題目相同：本專案固定用 ES256 | ❌ **只參考**。簽章由函式庫實作，沒對照這個系列；**未實作後量子簽章** |
 | **本 profile 的新增** | 雙簽配對規則（[`dual-signature-pairing.md`](dual-signature-pairing.md)） | ✅ **有規格、有測試向量、有獨立驗證器**。⚠️ **無第二個獨立實作**——這是它目前還不是標準的原因 |
 
 ## 這張表想擋住什麼
@@ -48,3 +53,7 @@
 **沒有人規範過「利益相反的雙方共同簽章同一筆事件」。**
 
 這是 [`dual-signature-pairing.md`](dual-signature-pairing.md) 存在的理由，也是這個專案唯一有資格說「我們新增了什麼」的地方。其餘部分都是採用、簡化或參考。
+
+## ISO 書目來源
+
+ISO 的編號與出版狀態取自 iso_deliverables_metadata dataset，[ISO Open Data](https://www.iso.org/open-data.html)，ODC Attribution License (ODC-By) v1.0。本專案**沒有讀過上列任何一份 ISO 全文**。

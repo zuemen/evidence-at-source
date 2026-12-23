@@ -16,7 +16,7 @@
 | **先看影片**（約 1.5 分鐘） | <https://zuemen.net/projects#evidence-at-source>（動畫解說＋示範站真實錄影；人物與機構為虛構、資料為合成、vLEI 鏈為自寫模擬） | 什麼都不用 |
 | **先看會動的** | 開 <https://zuemen.github.io/evidence-at-source/>，按右上角「**一鍵導覽**」——15 幕自動演完整條故事，不用點任何別的東西 | 什麼都不用 |
 | **驗證核心主張**（3 分鐘） | `git clone` 後跑三行：<br>`cd poc` 後 `node dual-signature.mjs` → 篡改後配對 `false`（**改不動**）<br>`node selective-disclosure.mjs` → `totalHours present? false`（**拿不到**）<br>`npm run verify:external` → `9/9 vectors passed`（**不用信我們**——驗證器零依賴） | 只要 Node 22 |
-| **跑完整測試** | `npm ci && npm test` → 592 tests；`npm run demo:vlei` → 17 步信任鏈主張，exit 0 即全數成立 | Node 22 |
+| **跑完整測試** | `npm ci && npm test` → 593 tests；`npm run demo:vlei` → 17 步信任鏈主張，exit 0 即全數成立 | Node 22 |
 
 導覽的每一幕都有旁白解釋你正在看什麼；按「下載逐字稿」可以把 15 幕的旁白帶走。
 
@@ -156,7 +156,7 @@ GLEIF 三支柱（Mandate／Workload／Transaction）的逐項自我對照——
 |---|---|---|
 | **身分綁定沒接上開戶路徑** ✅**已修** | `checkCredentialLayer` 的 `identity` 分支完整實作且有測試，但開戶流程（`world.ts` 的 `bankResult`）只傳 `revocations`。仲介持有勞工手機的情境，在**實際判斷路徑上沒有被擋** | 題05 Q1／Q2 的機制存在，但不在決策路徑上 |
 | **`minimumIssuerTier` 從未被授權憑證驅動** ✅**已修** | `DelegationCredential` 有這個欄位，`checkCredentialLayer` 也會執行檢查——但**只有測試會傳值進去**。沒有任何程式碼把授權憑證裡的門檻接到閘門上 | 機構可以在授權裡宣告「只收第三方查核」，實際上照收自我宣告 |
-| **`expectedFacilityId` 沒有任何實際呼叫端** ✅**已修** | GS1 防挪用檢查只在 `credentialLayer.ts` 內部被引用。匯總路徑 `cohort.ts` 不傳 | 一家合格工廠的憑證，目前確實可以替另一條產線作答 |
+| **`expectedFacilityId` 沒有任何實際呼叫端** ✅**已修** | 產線防挪用檢查只在 `credentialLayer.ts` 內部被引用。匯總路徑 `cohort.ts` 不傳 | 一家合格工廠的憑證，目前確實可以替另一條產線作答 |
 | **匯總路徑不解析 `verifiedBy`** ✅**已修** | `cohort.ts` 呼叫閘門時沒有傳 `auditors` | 「第三方查核」在品牌查詢路徑上仍然是一個沒人驗證的字串 |
 | **`custodyConsentGiven` 沒有任何消費者** ✅**已移除** | 它是 `DocumentCustodyCredential` 的公開欄位，fixtures 與 demo 都有填，**沒有任何檢查讀它**。更糟的是它的語意：`passportHeldByWorker: false` ＋ 同意 ＝「不違規」，那正是護照扣留的漂白路徑 | 已刪除。理由見 [`docs/credentials.md`](docs/credentials.md) |
 
@@ -506,7 +506,7 @@ flowchart TD
 | **Q4 Audit Log**：被 NGO 質疑時能否調出「哪次驗證、什麼時間、驗了哪些項目」 | 兩層：①可獨立驗簽的**查驗收據**（只含項目名稱與憑證雜湊，不含原始值）；②**雜湊鏈接＋簽章的稽核軌跡**——改掉一筆舊決策，之後每一筆的 `prev` 都對不上；抽掉中間一筆，序號斷裂。`verifyAuditTrail` 可由挑戰方獨立執行，**持有者不能同時是唯一的裁判** | [`packages/agents/test/auditIntegrity.test.ts`](packages/agents/test/auditIntegrity.test.ts)、[`packages/agents/test/receiptFlow.test.ts`](packages/agents/test/receiptFlow.test.ts) |
 | **Q5 Expiry／Revocation**：有效期多長？違規時能否追溯撤銷並通知曾查驗的品牌 | **有效期依事實的半衰期分級**（工時 90 天／保管 180 天／契約與仲介費 3 年），判準是「這個事實可能已改變卻沒人重新簽發時就該過期」；**追溯撤銷**由撤銷登記立即生效，**通知名單**由查驗日誌反向索引產生。有效期管自然老化、撤銷管事後發現本來就不該成立，兩者不能互相取代 | [`packages/agents/test/auditIntegrity.test.ts`](packages/agents/test/auditIntegrity.test.ts)、[`packages/agents/test/receiptFlow.test.ts`](packages/agents/test/receiptFlow.test.ts)；[`docs/credentials.md`](docs/credentials.md) 有效期表 |
 
-**方向提示對照**：命題建議的四張憑證欄位設計——招募費用、身份文件保管、契約知情同意、工時合規——**四張全部已實作**；選擇性揭露是本專案的預設架構；**串接 GS1 識別碼**也已實作（`facilityId` 欄位＋`expectedFacilityId` 閘門，A 廠憑證挪用到 B 廠回 `CREDENTIAL_FACILITY_MISMATCH`，`packages/adapters` 的來源事件即以 `gs1:` 前綴綁定產線）。
+**方向提示對照**：命題建議的四張憑證欄位設計——招募費用、身份文件保管、契約知情同意、工時合規——**四張全部已實作**；選擇性揭露是本專案的預設架構；**產線綁定**也已實作（`facilityId` 欄位＋`expectedFacilityId` 閘門，A 廠憑證挪用到 B 廠回 `CREDENTIAL_FACILITY_MISMATCH`，`packages/adapters` 的來源事件以 `gs1:` 前綴標示產線）；**GS1 識別碼尚未真正串接**——目前只比對自由字串，沒有 GS1 編碼格式或檢查碼驗證。
 
 其餘支撐機制：
 
@@ -589,7 +589,7 @@ npx vite preview --port 4173          # 本機預覽靜態站
 
 ```bash
 npm install      # 於 repo 根目錄，安裝 workspace 依賴
-npm test         # vitest，目前 592 個測試全綠
+npm test         # vitest，目前 593 個測試全綠
 npm run typecheck
 ```
 
@@ -704,7 +704,7 @@ Agent A 的能力邊界也寫在型別裡：`BankAssessment.requiresHumanReview`
 | 交件 | 位置 |
 |---|---|
 | 挑戰命題 | **Track 05（主賽道）＋ Track 06（加分題）**——主辦載明命題 06 為 Track 01 延伸的加分題、可與其他命題同時挑戰，本作品同時交付兩軌，對照見上 |
-| 程式碼 | 本 repo（CI 每次 push 跑 592 tests + `demo:vlei` 閘門） |
+| 程式碼 | 本 repo（CI 每次 push 跑 593 tests + `demo:vlei` 閘門） |
 | 簡報 | <https://zuemen.github.io/evidence-at-source/slides.html>（←→ 翻頁） |
 | Demo | <https://zuemen.github.io/evidence-at-source/>（免安裝）＋[講稿](docs/demo-video-script.md) |
 | 治理／信任設計說明 | [`docs/governance-memo.md`](docs/governance-memo.md)（六信任點逐點＋證據） |

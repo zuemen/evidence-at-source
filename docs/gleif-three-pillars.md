@@ -21,7 +21,7 @@ GLEIF 要求一份可用的委任綁定：主體法人與授權角色、受託�
 |---|---|---|
 | 主體法人與授權角色 | vLEI 信任鏈 GLEIF→QVI→LE→ECR；agent 的權限來自 ECR 角色憑證，L0 每次查詢重驗全鏈 | `packages/vlei`、`packages/agents/src/delegationGate.ts` |
 | 允許的操作與交易類別 | 委任憑證列舉 `allowedQueryTypes` 與憑證型別；超出即 `QUERY_TYPE_NOT_IN_SCOPE`／`CREDENTIAL_TYPE_NOT_IN_SCOPE` | `packages/shared/src/delegation.ts` |
-| 上限與適用範圍 | 場域綁定（GS1 `facilityId`，不符即 `CREDENTIAL_FACILITY_MISMATCH`）、合規標準範圍（`STANDARD_NOT_IN_SCOPE`）、查詢預算（`QUERY_BUDGET_EXCEEDED`） | `policyGate.ts` |
+| 上限與適用範圍 | 場域綁定（`facilityId` 自由字串比對，不符即 `CREDENTIAL_FACILITY_MISMATCH`）、合規標準範圍（`STANDARD_NOT_IN_SCOPE`）、查詢預算（`QUERY_BUDGET_EXCEEDED`） | `policyGate.ts` |
 | 有效期與撤銷 | 六條撤銷路徑即時生效、**完全不快取**；憑證有效期分級 | `revocationPaths.ts`、`docs/credentials.md` |
 | nonce 與重放保護 | 每次提問的 nonce 與重放窗口（`QUERY_REPLAY_DETECTED`）；為何掛在提問而非委任見文件 | `docs/replay-protection.md` |
 | 政策版本 | `POLICY_VERSION` 寫進每一筆稽核紀錄，可回溯當時參數重演 | `policyVersion.ts` |

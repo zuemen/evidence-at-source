@@ -12,8 +12,17 @@ import { fileURLToPath } from 'node:url';
 import { decodeJwt, importJWK, jwtVerify, type JWK } from 'jose';
 import { describe, expect, test } from 'vitest';
 import { credentialHash, verifyPairing, type ReasonCode } from '@eas/shared';
+// @ts-expect-error -- the independent verifier is plain JS on purpose and ships no types
+import { verifyIssuerCredential } from '../../verifier/src/pairing.js';
 
 const DIR = fileURLToPath(new URL('../../../spec/vectors/', import.meta.url));
+
+/**
+ * The vectors are static, so their 90-day credentials expired on 2026-11-19.
+ * Self-consistency is a claim about the day they were generated, so the clock
+ * is pinned to that day here — in the test only, never in a verifier.
+ */
+const VECTORS_GENERATED_AT = new Date('2026-08-21T12:00:00Z');
 
 interface Vector {
   readonly id: string;
@@ -132,10 +141,26 @@ describe('向量本身是自洽的', () => {
       const segment = vector.input.issuerCredential.split('~')[0] ?? '';
       const key = await importJWK(vector.input.issuerPublicJwk, 'ES256');
       if (vector.expected.credentialExpired === true) {
-        await expect(jwtVerify(segment, key)).rejects.toThrow();
+        await expect(
+          jwtVerify(segment, key, { currentDate: VECTORS_GENERATED_AT }),
+        ).rejects.toMatchObject({ code: 'ERR_JWT_EXPIRED' });
         continue;
       }
-      await expect(jwtVerify(segment, key)).resolves.toBeDefined();
+      await expect(
+        jwtVerify(segment, key, { currentDate: VECTORS_GENERATED_AT }),
+      ).resolves.toBeDefined();
+    }
+  });
+
+  test('on the real clock, every one of these expired credentials is refused', async () => {
+    // The other half of pinning the clock above: the pin must not hide that a
+    // verifier running today turns these credentials away, and says why.
+    for (const vector of vectors) {
+      const result = await verifyIssuerCredential({
+        credential: vector.input.issuerCredential,
+        issuerPublicJwk: vector.input.issuerPublicJwk,
+      });
+      expect(result, vector.id).toEqual({ ok: false, reason: 'CREDENTIAL_EXPIRED' });
     }
   });
 
